@@ -4,6 +4,17 @@
 # Exit immediately if a command fails and print each command before executing
 set -xe
 
+update_rust_toolchain() {
+    local check_status=0
+    nice rustup check --no-self-update || check_status=$?
+    if [ "$check_status" -ne 100 ]; then
+        return "$check_status"
+    fi
+
+    nice rustup update
+    nice cargo clean
+}
+
 # Check if we're in development mode or running on the server
 if ! [ "$DEV" == 1 ]; then
     # Server-side deployment steps
@@ -15,8 +26,8 @@ if ! [ "$DEV" == 1 ]; then
     # Update code repository with latest changes
     git pull
 
-    # Update Rust to the latest version
-    nice rustup update
+    # Update Rust and clean build artifacts if a toolchain update is available
+    update_rust_toolchain
 
     # Update Chrome to the latest version
     nice npm run chrome:install
@@ -24,17 +35,14 @@ if ! [ "$DEV" == 1 ]; then
     # Update Cargo executables
     nice cargo install-update -a
 
-    # Sweep old build artifacts to free up disk space
-    nice cargo sweep --installed
-
     # Compile the application in release mode
     nice cargo build --release
 
     # Generate documentation without dependencies
     nice cargo doc --no-deps --release
 else
-    # Update Rust to the latest version
-    nice rustup update
+    # Update Rust and clean build artifacts if a toolchain update is available
+    update_rust_toolchain
 
     # Run cargo fmt to format the code
     nice cargo fmt
@@ -62,9 +70,6 @@ else
 
     # Update Cargo executables
     nice cargo install-update -a
-
-    # Sweep old build artifacts to free up disk space
-    nice cargo sweep --installed
 
     # Lint the code and halt execution if any problems are found
     nice cargo clippy --all-targets -- -D warnings
