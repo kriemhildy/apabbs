@@ -41,14 +41,14 @@ if ! [ "$DEV" == 1 ]; then
     # Generate documentation without dependencies
     nice cargo doc --no-deps --release
 else
+    # Local development deployment steps
+    # ----------------------------------
+
     # Update Rust and clean build artifacts if a toolchain update is available
     update_rust_toolchain
 
     # Run cargo fmt to format the code
     nice cargo fmt
-
-    # Local development deployment steps
-    # ----------------------------------
 
     # Safety check: Ensure we're on the master branch
     if [ `git branch --show-current` != "master" ]; then
