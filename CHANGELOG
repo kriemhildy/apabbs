@@ -1,3 +1,10 @@
+1.8.0
+
+Rename default branch from master to main.
+Switch to userland systemd for deployments.
+Change default app directory to "app".
+Replace cargo-sweep with cargo clean after Rust toolchain updates.
+
 1.7.7
 
 Restore prior time zone validation system for performance.
