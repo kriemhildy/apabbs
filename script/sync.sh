@@ -13,13 +13,13 @@ if ! [ "$DEV" == 1 ]; then
 fi
 
 # Step 1: Create a database snapshot on the production server
-ssh $SSH_APP_USER "cd $SSH_APP_PATH && script/snap.sh"
+ssh $SSH_USER "cd $SSH_APP_PATH && script/snap.sh"
 
 # Step 2: Download the compressed database snapshot from the production server
-scp $SSH_APP_USER:$SSH_APP_PATH/apabbs.sql.gz .
+scp $SSH_USER:$SSH_APP_PATH/apabbs.sql.gz .
 
 # Step 3: Clean up the snapshot file on the production server
-ssh $SSH_APP_USER "rm $SSH_APP_PATH/apabbs.sql.gz"
+ssh $SSH_USER "rm $SSH_APP_PATH/apabbs.sql.gz"
 
 # Step 4: Decompress the downloaded database backup
 gunzip --force apabbs.sql.gz
@@ -38,11 +38,11 @@ rm apabbs.sql
 
 # Step 8: Sync media files from production to local development
 # Transfer user-uploaded content (encrypted files)
-rsync -av --del $SSH_APP_USER:$SSH_APP_PATH/uploads .
+rsync -av --del $SSH_USER:$SSH_APP_PATH/uploads .
 # Transfer public media files (published content)
-rsync -av --del $SSH_APP_USER:$SSH_APP_PATH/pub/media pub
+rsync -av --del $SSH_USER:$SSH_APP_PATH/pub/media pub
 # Transfer YouTube thumbnail cache
-rsync -av --del $SSH_APP_USER:$SSH_APP_PATH/pub/youtube pub
+rsync -av --del $SSH_USER:$SSH_APP_PATH/pub/youtube pub
 
 # At this point, the local development environment has a complete copy of:
 # - The production database structure and content

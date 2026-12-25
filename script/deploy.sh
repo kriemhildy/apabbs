@@ -81,14 +81,14 @@ else
     git push
 
     # Remote commands: Execute the deployment script on the server
-    ssh $SSH_APP_USER "cd $SSH_APP_PATH && script/deploy.sh"
+    ssh $SSH_USER "cd $SSH_APP_PATH && script/deploy.sh"
 
-    # Stop the application service (requires sudo)
-    ssh $SSH_SUDO_USER "sudo systemctl stop $SSH_SERVICE"
+    # Stop the application service
+    ssh $SSH_USER "systemctl --user stop $SSH_SERVICE"
 
     # Run migrations
-    ssh $SSH_APP_USER "cd $SSH_APP_PATH && ~/.cargo/bin/sqlx migrate run && target/release/migrate"
+    ssh $SSH_USER "cd $SSH_APP_PATH && ~/.cargo/bin/sqlx migrate run && target/release/migrate"
 
-    # Start the application service (requires sudo)
-    ssh $SSH_SUDO_USER "sudo systemctl start $SSH_SERVICE"
+    # Start the application service
+    ssh $SSH_USER "systemctl --user start $SSH_SERVICE"
 fi
